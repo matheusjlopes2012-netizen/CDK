@@ -44,10 +44,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      
       - name: Extract CDK project
         run: |
-          unzip -o CDK-projeto-inicial.zip -d .
-          ls -la CDK
+          unzip -o "CDK-projeto-inicial 010.zip" -d ./cdk-extracted
+          echo "Conteudo extraido:"
+          find ./cdk-extracted -maxdepth 4 -type f | head -80
+
 
       - name: Build APK
         run: |
