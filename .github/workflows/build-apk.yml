@@ -52,13 +52,27 @@ jobs:
           find ./cdk-extracted -maxdepth 4 -type f | head -80
 
 
+      
       - name: Build APK
         run: |
-          cd CDK
+          PROJECT_FILE=$(find cdk-extracted -type f \( -name "settings.gradle" -o -name "settings.gradle.kts" \) -print -quit)
+
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "Arquivo settings.gradle nao encontrado"
+            find cdk-extracted -maxdepth 5 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
+
+      
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CDK-APK
-          path: CDK/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
